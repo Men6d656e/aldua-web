@@ -1,0 +1,26 @@
+# ALDUA Properties
+
+> Real-estate agency in Faisalabad, Pakistan, serving roughly a 100 km radius. Buy, sell, rent and invest in residential and commercial property.
+
+## Contact
+- Phone / WhatsApp: +92 300 0000000 (replace before launch)
+- Email: hello@alduaproperties.com
+- Office: Faisalabad, Punjab, Pakistan
+- Hours: Mon–Sat, 10:00–20:00
+
+## What we do
+- Verified residential and commercial listings: houses, plots, flats, shops, offices.
+- Owner services: free rate opinion, listing, buyer checks, token-to-registry handling.
+- Buyer services: shortlist of verified options, visit coordination, paperwork checks.
+
+## Key pages
+- Home: https://alduaproperties.com/
+- Properties: https://alduaproperties.com/properties
+- Projects: https://alduaproperties.com/projects
+- Sell with us: https://alduaproperties.com/sell
+- About: https://alduaproperties.com/about
+- Contact: https://alduaproperties.com/contact
+
+## Notes
+- Inventory is intentionally small and verified; the site does not claim a catalogue it cannot support.
+- The company name and domain are being finalised; all brand values live in lib/site.ts.
