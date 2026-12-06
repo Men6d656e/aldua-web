@@ -1,21 +1,13 @@
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
-import { getActiveSocieties, getPublishedProperties } from "@/lib/db/queries";
-import { whatsappHref } from "@/lib/site";
+import { getActiveSocieties, getPublishedProperties, getSiteSettings } from "@/lib/db/queries";
+import { whatsappHrefFor } from "@/lib/site";
 import PropertyCard from "@/components/PropertyCard";
 import FilterBar from "@/components/FilterBar";
 
 export const dynamic = "force-dynamic";
 
 const PAGE_SIZE = 9;
-
-const PRICE_BUCKETS = [
-  { value: "under30", label: "Under 30 lac", min: 0, max: 3_000_000 },
-  { value: "30-50", label: "30–50 lac", min: 3_000_000, max: 5_000_000 },
-  { value: "50-75", label: "50–75 lac", min: 5_000_000, max: 7_500_000 },
-  { value: "75-100", label: "75 lac – 1 crore", min: 7_500_000, max: 10_000_000 },
-  { value: "above100", label: "Above 1 crore", min: 10_000_000, max: Number.POSITIVE_INFINITY },
-];
 
 function first(value: string | string[] | undefined) {
   return typeof value === "string" && value ? value : undefined;
@@ -29,50 +21,39 @@ export default async function PropertiesPage({
   const sp = await searchParams;
   const society = first(sp.society);
   const size = first(sp.size);
-  const price = first(sp.price);
-  const sort = first(sp.sort) ?? "newest";
   const view = sp.view === "list" ? "list" : "grid";
   const requestedPage = Math.max(1, Number(first(sp.page) ?? "1") || 1);
 
-  const [allProperties, societies] = await Promise.all([
+  const [allProperties, societies, settings] = await Promise.all([
     getPublishedProperties(),
     getActiveSocieties(),
+    getSiteSettings(),
   ]);
 
-  const sizes = Array.from(new Set(allProperties.map((p) => Number(p.marla)))).sort(
-    (a, b) => a - b,
-  );
-  const priceOptions = PRICE_BUCKETS.filter((bucket) =>
-    allProperties.some(
-      (p) => p.price >= bucket.min && p.price < bucket.max,
-    ),
-  ).map(({ value, label }) => ({ value, label }));
+  const sizes = Array.from(
+    new Set(allProperties.map((property) => Number(property.marla))),
+  ).sort((a, b) => a - b);
 
-  const bucket = PRICE_BUCKETS.find((item) => item.value === price);
   let filtered = allProperties;
 
   if (society) {
-    filtered = filtered.filter((p) => p.society?.slug === society);
+    filtered = filtered.filter((property) => property.society?.slug === society);
   }
   if (size) {
-    filtered = filtered.filter((p) => Number(p.marla) === Number(size));
+    filtered = filtered.filter(
+      (property) => Number(property.marla) === Number(size),
+    );
   }
-  if (bucket) {
-    filtered = filtered.filter((p) => p.price >= bucket.min && p.price < bucket.max);
-  }
-
-  if (sort === "price-asc") filtered = [...filtered].sort((a, b) => a.price - b.price);
-  else if (sort === "price-desc") filtered = [...filtered].sort((a, b) => b.price - a.price);
-  else if (sort === "size-asc") filtered = [...filtered].sort((a, b) => Number(a.marla) - Number(b.marla));
 
   const total = filtered.length;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(requestedPage, totalPages);
   const pageItems = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-  const latestUpdate = allProperties
-    .map((p) => p.updatedAt)
-    .sort((a, b) => b.getTime() - a.getTime())[0] ?? new Date();
+  const latestUpdate =
+    allProperties
+      .map((property) => property.updatedAt)
+      .sort((a, b) => b.getTime() - a.getTime())[0] ?? new Date();
   const updatedLabel = new Intl.DateTimeFormat("en-PK", {
     day: "numeric",
     month: "short",
@@ -83,8 +64,6 @@ export default async function PropertiesPage({
     const params = new URLSearchParams();
     if (society) params.set("society", society);
     if (size) params.set("size", size);
-    if (price) params.set("price", price);
-    if (sort !== "newest") params.set("sort", sort);
     if (view === "list") params.set("view", "list");
     if (target > 1) params.set("page", String(target));
     const query = params.toString();
@@ -105,9 +84,11 @@ export default async function PropertiesPage({
 
       <FilterBar
         societies={societies.map((item) => ({ value: item.slug, label: item.name }))}
-        sizes={sizes.map((value) => ({ value: String(value), label: `${value} marla` }))}
-        prices={priceOptions}
-        current={{ society, size, price, sort, view }}
+        sizes={sizes.map((value) => ({
+          value: String(value),
+          label: `${value} marla`,
+        }))}
+        current={{ society, size, view }}
         total={total}
       />
 
@@ -120,24 +101,30 @@ export default async function PropertiesPage({
           }
         >
           {pageItems.map((property) => (
-            <PropertyCard key={property.id} property={property} variant={view} />
+            <PropertyCard
+              key={property.id}
+              property={property}
+              variant={view}
+              whatsapp={settings.whatsapp}
+            />
           ))}
         </div>
       ) : (
-        <div className="mt-6 card p-8 text-center">
+        <div className="card mt-6 p-8 text-center">
           <p className="font-display text-xl font-semibold">
             No plots match these filters.
           </p>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ink-muted">
-            Try a wider size or price range. If you tell us what you need, we will
-            check upcoming plots for you.
+            Try another society or plot size. If you tell us what you need, we
+            will check upcoming plots for you.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             <Link href="/properties" className="btn-ghost">
               Clear filters
             </Link>
             <a
-              href={whatsappHref(
+              href={whatsappHrefFor(
+                settings.whatsapp,
                 "Assalam o Alaikum, I could not find the plot I need on the website. Can you check what is available?",
               )}
               target="_blank"
@@ -157,7 +144,10 @@ export default async function PropertiesPage({
           aria-label="Pagination"
         >
           {page > 1 ? (
-            <Link href={pageHref(page - 1)} className="btn-ghost !min-h-10 !px-4 !py-2 text-xs">
+            <Link
+              href={pageHref(page - 1)}
+              className="btn-ghost !min-h-10 !px-4 !py-2 text-xs"
+            >
               Previous
             </Link>
           ) : null}
@@ -165,7 +155,10 @@ export default async function PropertiesPage({
             Page {page} of {totalPages}
           </span>
           {page < totalPages ? (
-            <Link href={pageHref(page + 1)} className="btn-ghost !min-h-10 !px-4 !py-2 text-xs">
+            <Link
+              href={pageHref(page + 1)}
+              className="btn-ghost !min-h-10 !px-4 !py-2 text-xs"
+            >
               Next
             </Link>
           ) : null}
@@ -186,7 +179,10 @@ export default async function PropertiesPage({
             </p>
           </div>
           <a
-            href={whatsappHref("Assalam o Alaikum, please tell me what plots are coming next.")}
+            href={whatsappHrefFor(
+              settings.whatsapp,
+              "Assalam o Alaikum, please tell me what plots are coming next.",
+            )}
             target="_blank"
             rel="noreferrer"
             className="btn-primary shrink-0"

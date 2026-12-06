@@ -1,32 +1,79 @@
 import Link from "next/link";
-import { nav, site, whatsappHref, mapHref } from "@/lib/site";
+import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { nav, site, mapHrefFor, telHref, whatsappHrefFor } from "@/lib/site";
+import type { PublicSettings } from "@/lib/site-settings";
+import {
+  FacebookIcon,
+  InstagramIcon,
+  YoutubeIcon,
+} from "@/components/SocialIcons";
+import Logo from "@/components/Logo";
 
-export default function Footer() {
+export default function Footer({ settings }: { settings: PublicSettings }) {
   const socials = [
-    { label: "Facebook", href: site.socials.facebook },
-    { label: "Instagram", href: site.socials.instagram },
-    { label: "YouTube", href: site.socials.youtube },
+    { label: "Facebook", href: settings.facebook, Icon: FacebookIcon },
+    { label: "Instagram", href: settings.instagram, Icon: InstagramIcon },
+    { label: "YouTube", href: settings.youtube, Icon: YoutubeIcon },
   ].filter((item) => item.href);
 
+  const callHref = telHref(settings.phone);
+  const whatsapp = whatsappHrefFor(settings.whatsapp);
+
   return (
-    <footer className="mt-16 border-t border-line bg-card">
+    <footer className="mt-20 border-t border-line bg-card">
       <div className="container-page grid gap-10 py-14 md:grid-cols-[1.4fr_0.8fr_1fr]">
         <div>
-          <div className="flex items-center gap-2.5">
-            <span className="grid h-9 w-9 place-items-center rounded-[10px] bg-brand font-display text-lg font-semibold text-white">
-              A
-            </span>
-            <span className="font-display text-lg font-semibold tracking-tight">
-              {site.name}
-            </span>
-          </div>
+          <Logo />
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink-muted">
             {site.tagline} See the plot, the price, and the papers before you
             decide.
           </p>
-          <p className="mt-5 text-sm text-ink">{site.address}</p>
-          <p className="mt-1 text-sm text-ink-muted">{site.hours}</p>
+          <p className="mt-5 text-sm text-ink">{settings.address}</p>
+          <p className="mt-1 text-sm text-ink-muted">{settings.hours}</p>
           <p className="mt-3 text-xs text-ink-muted">{site.registration}</p>
+
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            <a
+              href={whatsapp}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="WhatsApp"
+              className="icon-button"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a href={callHref} aria-label="Call" className="icon-button">
+              <Phone className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a
+              href={`mailto:${settings.email}`}
+              aria-label="Email"
+              className="icon-button"
+            >
+              <Mail className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a
+              href={mapHrefFor(settings.address, settings.mapUrl)}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Open map"
+              className="icon-button"
+            >
+              <MapPin className="h-4 w-4" aria-hidden="true" />
+            </a>
+            {socials.map(({ label, href, Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={label}
+                className="icon-button"
+              >
+                <Icon className="h-4 w-4" aria-hidden="true" />
+              </a>
+            ))}
+          </div>
         </div>
 
         <div>
@@ -34,14 +81,26 @@ export default function Footer() {
           <ul className="mt-4 grid gap-2.5 text-sm">
             {nav.map((item) => (
               <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="text-ink-muted transition-colors hover:text-brand"
-                >
+                <Link href={item.href} className="footer-link">
                   {item.label}
                 </Link>
               </li>
             ))}
+            <li>
+              <Link href="/sitemap.xml" className="footer-link">
+                Sitemap
+              </Link>
+            </li>
+            <li>
+              <a
+                href="/llms.txt"
+                target="_blank"
+                rel="noreferrer"
+                className="footer-link"
+              >
+                llms.txt
+              </a>
+            </li>
           </ul>
         </div>
 
@@ -50,68 +109,59 @@ export default function Footer() {
           <ul className="mt-4 grid gap-2.5 text-sm">
             <li>
               <a
-                href={whatsappHref()}
+                href={whatsapp}
                 target="_blank"
                 rel="noreferrer"
-                className="text-ink-muted transition-colors hover:text-brand"
+                className="footer-link"
               >
-                WhatsApp · {site.phone}
+                WhatsApp · {settings.phone}
+              </a>
+            </li>
+            <li>
+              <a href={callHref} className="footer-link">
+                Call {settings.phone}
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${settings.email}`} className="footer-link">
+                {settings.email}
               </a>
             </li>
             <li>
               <a
-                href={`tel:${site.phone.replace(/\s/g, "")}`}
-                className="text-ink-muted transition-colors hover:text-brand"
-              >
-                Call {site.phone}
-              </a>
-            </li>
-            <li>
-              <a
-                href={`mailto:${site.email}`}
-                className="text-ink-muted transition-colors hover:text-brand"
-              >
-                {site.email}
-              </a>
-            </li>
-            <li>
-              <a
-                href={mapHref()}
+                href={mapHrefFor(settings.address, settings.mapUrl)}
                 target="_blank"
                 rel="noreferrer"
-                className="text-ink-muted transition-colors hover:text-brand"
+                className="footer-link"
               >
                 Open in Google Maps
               </a>
             </li>
           </ul>
-
-          {socials.length ? (
-            <div className="mt-5 flex flex-wrap gap-3">
-              {socials.map((item) => (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-xs font-semibold text-brand underline underline-offset-4"
-                >
-                  {item.label}
-                </a>
-              ))}
-            </div>
-          ) : null}
         </div>
       </div>
 
       <div className="border-t border-line">
-        <div className="container-page flex flex-col gap-2 py-5 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="container-page flex flex-col gap-3 py-5 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {new Date().getFullYear()} {site.name}. All rights reserved.
           </p>
-          <p>
-            Serving {site.city} and a {site.serviceRadiusKm} km radius.
-          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <span>
+              Serving {site.city} and a {site.serviceRadiusKm} km radius.
+            </span>
+            <Link href="/sitemap.xml" className="footer-link text-xs">
+              Sitemap
+            </Link>
+            <a
+              href="/llms.txt"
+              target="_blank"
+              rel="noreferrer"
+              className="footer-link text-xs"
+            >
+              llms.txt
+            </a>
+          </div>
         </div>
       </div>
     </footer>

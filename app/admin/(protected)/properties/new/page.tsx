@@ -1,14 +1,22 @@
+import { asc } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { societies } from "@/lib/db/schema";
-import { asc } from "drizzle-orm";
 import PropertyForm from "@/components/admin/PropertyForm";
+import PageHeader from "@/components/admin/PageHeader";
 
 export default async function NewPropertyPage() {
-  const socs = await db.select().from(societies).orderBy(asc(societies.sortOrder));
+  const rows = await db
+    .select({ id: societies.id, name: societies.name })
+    .from(societies)
+    .orderBy(asc(societies.name));
+
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">New property</h1>
-      <PropertyForm societies={socs} />
+    <div>
+      <PageHeader
+        title="New plot"
+        description="Add the plot, its size, price and photos. It publishes immediately."
+      />
+      <PropertyForm societies={rows} />
     </div>
   );
 }

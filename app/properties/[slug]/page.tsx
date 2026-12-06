@@ -2,9 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Check, MapPin, MessageCircle, Phone } from "lucide-react";
-import { getPropertyBySlug, getSimilarProperties } from "@/lib/db/queries";
+import { getPropertyBySlug, getSimilarProperties, getSiteSettings } from "@/lib/db/queries";
 import { formatPkr, formatPkrLac } from "@/lib/format";
-import { whatsappHref, site } from "@/lib/site";
+import { whatsappHrefFor, telHref, site } from "@/lib/site";
 import PropertyCard from "@/components/PropertyCard";
 
 export const dynamic = "force-dynamic";
@@ -17,10 +17,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const prop = await getPropertyBySlug(slug);
   if (!prop) return {};
-  const title = `${prop.marla} Marla ${prop.type} in ${prop.society?.name ?? "Faisalabad"}`;
+  const title = `${prop.marla} Marla plot in ${prop.society?.name ?? "Faisalabad"}`;
   const description =
     prop.description?.slice(0, 160) ||
-    `${formatPkrLac(prop.price)} · ${prop.status} · ${prop.society?.name ?? "Faisalabad"}`;
+    `${formatPkrLac(prop.price)} · ${prop.society?.name ?? "Faisalabad"}`;
   return {
     title,
     description,
@@ -49,7 +49,10 @@ export default async function PropertyDetailPage({
   const prop = await getPropertyBySlug(slug);
   if (!prop) notFound();
 
-  const similar = await getSimilarProperties(prop);
+  const [similar, settings] = await Promise.all([
+    getSimilarProperties(prop),
+    getSiteSettings(),
+  ]);
   const images = prop.images ?? [];
   const status = statusMeta[prop.status] ?? statusMeta.available;
   const isSold = prop.status === "sold";
@@ -82,12 +85,9 @@ export default async function PropertyDetailPage({
 
   const facts = [
     { label: "Size", value: `${prop.marla} marla` },
-    { label: "Type", value: prop.type },
-    { label: "Possession", value: prop.possession ?? "Ask us" },
-    {
-      label: "Special",
-      value: prop.corner ? "Corner" : prop.parkFacing ? "Park-facing" : "—",
-    },
+    { label: "Society", value: prop.society?.name ?? "Ask us" },
+    { label: "City", value: prop.society?.city ?? "Faisalabad" },
+    { label: "Status", value: status.label },
   ];
 
   const mapQuery = `${prop.society?.name ?? ""} ${prop.society?.city ?? "Faisalabad"}`;
@@ -226,7 +226,7 @@ export default async function PropertyDetailPage({
                   </Link>
                 ) : (
                   <a
-                    href={whatsappHref(message)}
+                    href={whatsappHrefFor(settings.whatsapp, message)}
                     target="_blank"
                     rel="noreferrer"
                     className="btn-primary"
@@ -236,11 +236,11 @@ export default async function PropertyDetailPage({
                   </a>
                 )}
                 <a
-                  href={`tel:${site.phone.replace(/\s/g, "")}`}
+                  href={telHref(settings.phone)}
                   className="btn-ghost"
                 >
                   <Phone className="h-4 w-4" aria-hidden="true" />
-                  Call {site.phone}
+                  Call {settings.phone}
                 </a>
                 <Link href="/contact" className="btn-ghost">
                   Book a visit
@@ -273,7 +273,11 @@ export default async function PropertyDetailPage({
             </h2>
             <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {similar.map((item) => (
-                <PropertyCard key={item.id} property={item} />
+                <PropertyCard
+                  key={item.id}
+                  property={item}
+                  whatsapp={settings.whatsapp}
+                />
               ))}
             </div>
           </section>
@@ -293,7 +297,7 @@ export default async function PropertyDetailPage({
             </Link>
           ) : (
             <a
-              href={whatsappHref(message)}
+              href={whatsappHrefFor(settings.whatsapp, message)}
               target="_blank"
               rel="noreferrer"
               className="btn-primary !min-h-11 shrink-0 !px-4 !py-2 text-xs"

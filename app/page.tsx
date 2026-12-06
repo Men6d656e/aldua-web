@@ -3,11 +3,11 @@ import { ArrowRight, Check, MapPin, MessageCircle } from "lucide-react";
 import {
   getActiveMetrics,
   getActiveSocieties,
-  getFeaturedProperties,
   getPublishedPlotCountsBySociety,
+  getPublishedProperties,
   getSiteSettings,
 } from "@/lib/db/queries";
-import { whatsappHref } from "@/lib/site";
+import { whatsappHrefFor } from "@/lib/site";
 import PropertyCard from "@/components/PropertyCard";
 import Reveal from "@/components/Reveal";
 
@@ -29,13 +29,14 @@ const steps = [
 ];
 
 export default async function HomePage() {
-  const [featured, societies, metrics, settings, plotCounts] = await Promise.all([
-    getFeaturedProperties(6),
+  const [published, societies, metrics, settings, plotCounts] = await Promise.all([
+    getPublishedProperties(),
     getActiveSocieties(),
     getActiveMetrics(),
     getSiteSettings(),
     getPublishedPlotCountsBySociety(),
   ]);
+  const featured = published.slice(0, 6);
 
   const city = societies[0]?.city ?? "Faisalabad";
   const metricItems = metrics.length
@@ -72,7 +73,7 @@ export default async function HomePage() {
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <a
-                href={whatsappHref()}
+                href={whatsappHrefFor(settings.whatsapp)}
                 target="_blank"
                 rel="noreferrer"
                 className="btn-ghost"
@@ -137,7 +138,7 @@ export default async function HomePage() {
         <Reveal>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="eyebrow">Featured</p>
+              <p className="eyebrow">Latest</p>
               <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
                 Available now ({featured.length})
               </h2>
@@ -152,7 +153,10 @@ export default async function HomePage() {
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((property) => (
               <Reveal key={property.id}>
-                <PropertyCard property={property} />
+                <PropertyCard
+                  property={property}
+                  whatsapp={settings.whatsapp}
+                />
               </Reveal>
             ))}
           </div>
@@ -166,7 +170,10 @@ export default async function HomePage() {
               and we will send matching plots on WhatsApp.
             </p>
             <a
-              href={whatsappHref("Assalam o Alaikum, please tell me the plots available right now.")}
+              href={whatsappHrefFor(
+                settings.whatsapp,
+                "Assalam o Alaikum, please tell me the plots available right now.",
+              )}
               target="_blank"
               rel="noreferrer"
               className="btn-primary mt-1"
@@ -334,7 +341,7 @@ export default async function HomePage() {
               </p>
             </div>
             <a
-              href={whatsappHref()}
+              href={whatsappHrefFor(settings.whatsapp)}
               target="_blank"
               rel="noreferrer"
               className="btn-primary shrink-0"

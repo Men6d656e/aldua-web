@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, MessageCircle } from "lucide-react";
-import { whatsappHref } from "@/lib/site";
+import { site, whatsappHrefFor } from "@/lib/site";
 import { formatPkrLac } from "@/lib/format";
 
 type Property = {
@@ -28,9 +28,11 @@ const statusMeta: Record<string, { label: string; className: string }> = {
 export default function PropertyCard({
   property: p,
   variant = "grid",
+  whatsapp,
 }: {
   property: Property;
   variant?: "grid" | "list";
+  whatsapp?: string;
 }) {
   const image = p.images?.[0];
   const status = statusMeta[p.status] ?? statusMeta.available;
@@ -110,7 +112,7 @@ export default function PropertyCard({
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
             <a
-              href={whatsappHref(message)}
+              href={whatsappHrefFor(whatsapp ?? site.whatsapp, message)}
               target="_blank"
               rel="noreferrer"
               className="btn-primary !min-h-10 !px-3 !py-2 text-xs"
@@ -163,7 +165,7 @@ export default function PropertyCard({
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
           <a
-            href={whatsappHref(message)}
+            href={whatsappHrefFor(whatsapp ?? site.whatsapp, message)}
             target="_blank"
             rel="noreferrer"
             className="btn-primary flex-1 !min-h-10 !py-2 text-xs"

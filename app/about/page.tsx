@@ -1,6 +1,6 @@
 import { Check, MessageCircle, Phone } from "lucide-react";
 import { getSiteSettings } from "@/lib/db/queries";
-import { whatsappHref, site } from "@/lib/site";
+import { whatsappHrefFor, telHref } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -84,7 +84,10 @@ export default async function AboutPage() {
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
               <a
-                href={whatsappHref(`Assalam o Alaikum, I would like to speak with ${settings.ownerName}.`)}
+                href={whatsappHrefFor(
+                  settings.whatsapp,
+                  `Assalam o Alaikum, I would like to speak with ${settings.ownerName}.`,
+                )}
                 target="_blank"
                 rel="noreferrer"
                 className="btn-primary"
@@ -92,9 +95,9 @@ export default async function AboutPage() {
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 WhatsApp
               </a>
-              <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="btn-ghost">
+              <a href={telHref(settings.phone)} className="btn-ghost">
                 <Phone className="h-4 w-4" aria-hidden="true" />
-                Call {site.phone}
+                Call {settings.phone}
               </a>
             </div>
           </div>
@@ -146,7 +149,7 @@ export default async function AboutPage() {
             </p>
           </div>
           <a
-            href={whatsappHref()}
+            href={whatsappHrefFor(settings.whatsapp)}
             target="_blank"
             rel="noreferrer"
             className="btn-primary shrink-0"
