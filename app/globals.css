@@ -1,22 +1,80 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-ink: #101a2b;
+  --color-ink-soft: #1d2b42;
+  --color-sand: #f4efe6;
+  --color-brass: #b98a4a;
+  --color-clay: #a9613f;
+  --color-mist: #e6ded0;
+
+  --font-display: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --shadow-card: 0 18px 40px -24px rgba(16, 26, 43, 0.35);
+}
 
 :root {
   color-scheme: light;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --radius: 0.625rem;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    font-family: var(--font-sans);
   }
-
   body {
-    @apply bg-sand text-ink antialiased;
+    background-color: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
   }
-
+  * {
+    border-color: var(--border);
+  }
   ::selection {
-    @apply bg-brass/30;
+    background-color: color-mix(in srgb, var(--color-brass) 30%, transparent);
   }
 }
 
@@ -24,36 +82,25 @@
   .container-page {
     @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
   }
-
-  .btn {
+  .btn, .btn-primary, .btn-accent, .btn-ghost {
     @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brass focus-visible:ring-offset-2;
   }
-
   .btn-primary {
-    @apply btn bg-ink text-sand hover:bg-ink-soft;
+    @apply bg-ink text-sand hover:bg-ink-soft;
   }
-
   .btn-accent {
-    @apply btn bg-brass text-ink hover:bg-[#cda166];
+    @apply bg-brass text-ink hover:bg-[#cda166];
   }
-
   .btn-ghost {
-    @apply btn border border-ink/15 bg-transparent text-ink hover:border-ink/40;
+    @apply border border-ink/15 bg-transparent text-ink hover:border-ink/40;
   }
-
   .eyebrow {
     @apply text-xs font-semibold uppercase tracking-[0.22em] text-brass;
   }
-
   .card {
-    @apply rounded-2xl border border-ink/10 bg-white/80 shadow-card backdrop-blur-sm;
+    @apply rounded-2xl border border-ink/10 bg-white/80 shadow-[0_18px_40px_-24px_rgba(16,26,43,0.35)] backdrop-blur-sm;
   }
-
   .field {
     @apply w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-sm text-ink placeholder:text-ink/40 focus:border-brass focus:outline-none focus:ring-2 focus:ring-brass/30;
-  }
-
-  .label {
-    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink/60;
   }
 }
