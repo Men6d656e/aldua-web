@@ -1,6 +1,6 @@
 # ALDUA Properties
 
-> Real-estate agency in Faisalabad, Pakistan, serving roughly a 100 km radius. Buy, sell, rent and invest in residential and commercial property.
+> Plot agency in Faisalabad, Pakistan, serving roughly a 100 km radius. We sell residential plots in societies we can show you, with clear prices and checked papers.
 
 ## Contact
 - Phone / WhatsApp: +92 300 0000000 (replace before launch)
@@ -9,18 +9,17 @@
 - Hours: Mon–Sat, 10:00–20:00
 
 ## What we do
-- Verified residential and commercial listings: houses, plots, flats, shops, offices.
-- Owner services: free rate opinion, listing, buyer checks, token-to-registry handling.
-- Buyer services: shortlist of verified options, visit coordination, paperwork checks.
+- Residential plots in Shafi Villas and other societies around Faisalabad.
+- Free site visits, document checks, and guided transfer support.
+- WhatsApp-first help from the first question to the registry desk.
 
 ## Key pages
 - Home: https://alduaproperties.com/
 - Properties: https://alduaproperties.com/properties
-- Projects: https://alduaproperties.com/projects
-- Sell with us: https://alduaproperties.com/sell
 - About: https://alduaproperties.com/about
 - Contact: https://alduaproperties.com/contact
 
 ## Notes
 - Inventory is intentionally small and verified; the site does not claim a catalogue it cannot support.
-- The company name and domain are being finalised; all brand values live in lib/site.ts.
+- Every plot is visited and document-checked before it is listed.
+- All brand values live in lib/site.ts.
