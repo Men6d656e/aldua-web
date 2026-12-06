@@ -12,16 +12,37 @@ Next.js app with a private admin, built from the locked A6 decisions.
 - Better Auth (email/password, protected admin routes)
 - Motion (reduced-motion aware reveals)
 
+## Database — one switch
+
+`DB_PROVIDER` is the only thing that decides where the data lives:
+
+| `DB_PROVIDER` | Connection variable | Where it runs |
+|---------------|--------------------|---------------|
+| `docker` | `DOCKER_DATABASE_URL` | PostgreSQL container — local dev, and the VPS |
+| `neon` | `NEON_DATABASE_URL` | Neon cloud — Vercel |
+
+Migrations and seeding use the direct/unpooled URL
+(`DOCKER_DATABASE_URL` or `NEON_DATABASE_URL_UNPOOLED`). Credentials, auth secret
+and canonical URL are the only other variables; the full list is in
+`.env.example`. On startup the app logs which provider, environment, variable and
+host it connected to.
+
 ## Run
 
 ```bash
 # PostgreSQL (already created for this project)
 docker start aldua-web-postgres
 
+cp .env.example .env.local   # first time only; keep DB_PROVIDER=docker
 npm install
-npm run dev      # http://localhost:3000
-npm run build    # production build
+npm run db:push              # create/update tables in the selected DB
+npm run db:seed              # first time only: society, metrics, settings, admin
+npm run dev                  # http://localhost:3000
+npm run build                # production build
 ```
+
+To point local dev at Neon instead, set `DB_PROVIDER=neon` in `.env.local` and
+run `npm run db:push` with `NEON_DATABASE_URL_UNPOOLED` filled in.
 
 If a stale UI is showing after a source change:
 
@@ -60,7 +81,9 @@ Change `name`, `shortName`, `domain`, `phone`, `email`, socials and hours in
 ## Content and remaining work
 
 - The database currently has `0` published plots; add real inventory in admin.
-- Image uploads are URL-based for now (D21).
+- Image uploads are written to `data/uploads` on local disk. That works in dev
+  and on a VPS, but NOT on Vercel (read-only, ephemeral filesystem) — production
+  uploads need object storage (e.g. Neon Object Storage / S3) before launch.
 - 2FA after launch (D16), Umami analytics (D24), VPS/Coolify deploy and backups
   (D25–D26), and a final accessibility/performance pass on real images remain.
 - No fake testimonials, no fake metrics, no sample listings in source.
