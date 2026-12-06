@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/*
+  ALDUA locked design system — A6 §17.
+  Light theme only. Warm off-white, deep green accent, ink text, serif display.
+  No gradients. No glass cards. One accent colour for actions.
+*/
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -20,87 +25,176 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --color-ink: #101a2b;
-  --color-ink-soft: #1d2b42;
-  --color-sand: #f4efe6;
-  --color-brass: #b98a4a;
-  --color-clay: #a9613f;
-  --color-mist: #e6ded0;
+  /* Locked palette tokens (A6 §17.1) */
+  --color-ink: #1c1c1a;
+  --color-ink-muted: #6b6b66;
+  --color-line: #e6e1d8;
+  --color-surface: #ffffff;
+  --color-brand: #1f5c4a;
+  --color-brand-dark: #17483a;
+  --color-brand-soft: #e8f0ec;
+  --color-available: #1f5c4a;
+  --color-booking: #b7791f;
+  --color-sold: #8a8a85;
+  --color-danger: #b42318;
 
-  --font-display: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Legacy token names now resolve to the locked palette so no old colour leaks. */
+  --color-sand: #faf8f4;
+  --color-brass: #1f5c4a;
+  --color-clay: #1f5c4a;
+  --color-ink-soft: #2b2b28;
+  --color-mist: #e6e1d8;
+
+  --font-display: var(--font-fraunces), "Iowan Old Style", Palatino, Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --shadow-card: 0 18px 40px -24px rgba(16, 26, 43, 0.35);
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.06);
 }
 
 :root {
   color-scheme: light;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --background: #faf8f4;
+  --foreground: #1c1c1a;
+  --card: #ffffff;
+  --card-foreground: #1c1c1a;
+  --popover: #ffffff;
+  --popover-foreground: #1c1c1a;
+  --primary: #1f5c4a;
+  --primary-foreground: #ffffff;
+  --secondary: #f1eee7;
+  --secondary-foreground: #1c1c1a;
+  --muted: #f1eee7;
+  --muted-foreground: #6b6b66;
+  --accent: #e8f0ec;
+  --accent-foreground: #1f5c4a;
+  --destructive: #b42318;
+  --border: #e6e1d8;
+  --input: #e6e1d8;
+  --ring: #1f5c4a;
   --radius: 0.625rem;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    font-family: var(--font-sans);
   }
   body {
     background-color: var(--background);
     color: var(--foreground);
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
   * {
     border-color: var(--border);
   }
   ::selection {
-    background-color: color-mix(in srgb, var(--color-brass) 30%, transparent);
+    background-color: #1f5c4a;
+    color: #ffffff;
+  }
+  :focus-visible {
+    outline: 2px solid #1f5c4a;
+    outline-offset: 2px;
   }
 }
 
 @layer components {
   .container-page {
-    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+    @apply mx-auto w-full max-w-[1200px] px-4 sm:px-6;
   }
-  .btn, .btn-primary, .btn-accent, .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brass focus-visible:ring-offset-2;
+
+  .section {
+    @apply py-16 md:py-24;
   }
-  .btn-primary {
-    @apply bg-ink text-sand hover:bg-ink-soft;
-  }
-  .btn-accent {
-    @apply bg-brass text-ink hover:bg-[#cda166];
-  }
+
+  .btn,
+  .btn-primary,
+  .btn-accent,
   .btn-ghost {
-    @apply border border-ink/15 bg-transparent text-ink hover:border-ink/40;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] px-5 py-3 text-sm font-semibold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60;
   }
+
+  .btn-primary,
+  .btn-accent {
+    @apply bg-brand text-white hover:bg-brand-dark;
+  }
+
+  .btn-ghost {
+    @apply border border-line bg-transparent text-ink hover:border-brand/40 hover:bg-brand-soft;
+  }
+
   .eyebrow {
-    @apply text-xs font-semibold uppercase tracking-[0.22em] text-brass;
+    @apply text-xs font-semibold uppercase tracking-[0.18em] text-brand;
   }
+
   .card {
-    @apply rounded-2xl border border-ink/10 bg-white/80 shadow-[0_18px_40px_-24px_rgba(16,26,43,0.35)] backdrop-blur-sm;
+    @apply rounded-[14px] border border-line bg-card;
   }
+
+  .card-hover {
+    @apply transition-shadow duration-200 hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)];
+  }
+
   .field {
-    @apply w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-sm text-ink placeholder:text-ink/40 focus:border-brass focus:outline-none focus:ring-2 focus:ring-brass/30;
+    @apply w-full rounded-[10px] border border-line bg-white px-4 py-3 text-sm text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20;
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-ink;
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none;
+  }
+
+  .badge-available {
+    @apply inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none bg-brand-soft text-brand;
+  }
+
+  .badge-booking {
+    @apply inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none bg-[#fdf3e2] text-booking;
+  }
+
+  .badge-sold {
+    @apply inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none bg-[#f1f0ed] text-sold;
+  }
+
+  .badge-size {
+    @apply inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none border border-line bg-white/95 text-ink;
+  }
+
+  .link-brand {
+    @apply font-semibold text-brand underline decoration-brand/30 underline-offset-4 transition hover:decoration-brand;
+  }
+
+  .prose-copy p {
+    @apply text-[15px] leading-[1.7] text-ink-muted;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

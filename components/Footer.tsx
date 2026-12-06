@@ -1,24 +1,43 @@
 import Link from "next/link";
-import { nav, site, whatsappHref } from "@/lib/site";
+import { nav, site, whatsappHref, mapHref } from "@/lib/site";
 
 export default function Footer() {
+  const socials = [
+    { label: "Facebook", href: site.socials.facebook },
+    { label: "Instagram", href: site.socials.instagram },
+    { label: "YouTube", href: site.socials.youtube },
+  ].filter((item) => item.href);
+
   return (
-    <footer className="mt-20 border-t border-ink/10 bg-ink text-sand/80">
-      <div className="container-page grid gap-10 py-12 md:grid-cols-3">
+    <footer className="mt-16 border-t border-line bg-card">
+      <div className="container-page grid gap-10 py-14 md:grid-cols-[1.4fr_0.8fr_1fr]">
         <div>
-          <p className="font-display text-xl font-semibold text-sand">{site.name}</p>
-          <p className="mt-2 max-w-xs text-sm leading-relaxed">{site.tagline}</p>
-          <p className="mt-4 text-sm">{site.address}</p>
-          <p className="mt-1 text-sm">{site.hours}</p>
-          <p className="mt-1 text-xs text-sand/50">{site.registration}</p>
+          <div className="flex items-center gap-2.5">
+            <span className="grid h-9 w-9 place-items-center rounded-[10px] bg-brand font-display text-lg font-semibold text-white">
+              A
+            </span>
+            <span className="font-display text-lg font-semibold tracking-tight">
+              {site.name}
+            </span>
+          </div>
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink-muted">
+            {site.tagline} See the plot, the price, and the papers before you
+            decide.
+          </p>
+          <p className="mt-5 text-sm text-ink">{site.address}</p>
+          <p className="mt-1 text-sm text-ink-muted">{site.hours}</p>
+          <p className="mt-3 text-xs text-ink-muted">{site.registration}</p>
         </div>
 
         <div>
           <p className="eyebrow">Explore</p>
-          <ul className="mt-3 grid gap-2 text-sm">
+          <ul className="mt-4 grid gap-2.5 text-sm">
             {nav.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="transition hover:text-brass">
+                <Link
+                  href={item.href}
+                  className="text-ink-muted transition-colors hover:text-brand"
+                >
                   {item.label}
                 </Link>
               </li>
@@ -28,30 +47,71 @@ export default function Footer() {
 
         <div>
           <p className="eyebrow">Talk to us</p>
-          <ul className="mt-3 grid gap-2 text-sm">
+          <ul className="mt-4 grid gap-2.5 text-sm">
             <li>
-              <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="transition hover:text-brass">
-                {site.phone}
+              <a
+                href={whatsappHref()}
+                target="_blank"
+                rel="noreferrer"
+                className="text-ink-muted transition-colors hover:text-brand"
+              >
+                WhatsApp · {site.phone}
               </a>
             </li>
             <li>
-              <a href={`mailto:${site.email}`} className="transition hover:text-brass">
+              <a
+                href={`tel:${site.phone.replace(/\s/g, "")}`}
+                className="text-ink-muted transition-colors hover:text-brand"
+              >
+                Call {site.phone}
+              </a>
+            </li>
+            <li>
+              <a
+                href={`mailto:${site.email}`}
+                className="text-ink-muted transition-colors hover:text-brand"
+              >
                 {site.email}
               </a>
             </li>
             <li>
-              <a href={whatsappHref()} target="_blank" rel="noreferrer" className="transition hover:text-brass">
-                WhatsApp us
+              <a
+                href={mapHref()}
+                target="_blank"
+                rel="noreferrer"
+                className="text-ink-muted transition-colors hover:text-brand"
+              >
+                Open in Google Maps
               </a>
             </li>
           </ul>
+
+          {socials.length ? (
+            <div className="mt-5 flex flex-wrap gap-3">
+              {socials.map((item) => (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-xs font-semibold text-brand underline underline-offset-4"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </div>
+          ) : null}
         </div>
       </div>
 
-      <div className="border-t border-sand/10">
-        <div className="container-page flex flex-col gap-2 py-5 text-xs text-sand/50 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} {site.name}. All rights reserved.</p>
-          <p>Serving {site.city} and a {site.serviceRadiusKm} km radius.</p>
+      <div className="border-t border-line">
+        <div className="container-page flex flex-col gap-2 py-5 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © {new Date().getFullYear()} {site.name}. All rights reserved.
+          </p>
+          <p>
+            Serving {site.city} and a {site.serviceRadiusKm} km radius.
+          </p>
         </div>
       </div>
     </footer>

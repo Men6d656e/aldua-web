@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,7 +10,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const params = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -26,12 +25,14 @@ export default function AdminLoginPage() {
       setError(error.message || "Login failed");
       return;
     }
-    router.push(params.get("from") || "/admin");
+    const from =
+      new URLSearchParams(window.location.search).get("from") || "/admin";
+    router.push(from);
     router.refresh();
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-sand px-4">
+    <div className="flex items-center justify-center bg-background px-4 py-16">
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle>ALDUA admin sign in</CardTitle>
