@@ -1,15 +1,15 @@
 /**
  * Single source of truth for the brand.
  *
- * The final company name is being decided; change `name` / `shortName` /
- * `domain` here and the whole site follows. Working choice: ALDUA Properties.
+ * Working choice: ALDUA Properties. Change `name` / `shortName` / `domain`
+ * here and the whole site follows.
  */
 export const site = {
   name: "ALDUA Properties",
   shortName: "ALDUA",
-  tagline: "Property in Faisalabad, handled properly.",
+  tagline: "Plots in Faisalabad, handled properly.",
   description:
-    "Verified listings, real prices, and one accountable person from the first visit to the registry desk. Buy, sell and invest across Faisalabad.",
+    "Plots in Shafi Villas and around Faisalabad with clear prices, checked papers, and WhatsApp-first help from the first visit to the transfer.",
   domain: "alduaproperties.com",
   city: "Faisalabad",
   serviceRadiusKm: 100,
@@ -17,18 +17,25 @@ export const site = {
   whatsapp: "923000000000",
   email: "hello@alduaproperties.com",
   address: "Faisalabad, Punjab, Pakistan",
-  hours: "Mon–Sat, 10:00–20:00",
+  hours: "Mon–Sat, 10:00–20:00 · Sunday closed",
   registration: "FBR DNFBP registration: add when issued",
+  socials: {
+    facebook: "",
+    instagram: "",
+    youtube: "",
+  },
 } as const;
 
 export const nav = [
-  { href: "/properties", label: "Buy" },
-  { href: "/properties?purpose=rent", label: "Rent" },
-  { href: "/projects", label: "Projects" },
-  { href: "/sell", label: "Sell with us" },
+  { href: "/", label: "Home" },
+  { href: "/properties", label: "Properties" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ] as const;
 
-export const whatsappHref = (message = "Assalam o Alaikum, I would like help with a property in Faisalabad.") =>
-  `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`;
+export const whatsappHref = (
+  message = "Assalam o Alaikum, I would like help with a plot in Faisalabad.",
+) => `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`;
+
+export const mapHref = (query: string = site.address) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
