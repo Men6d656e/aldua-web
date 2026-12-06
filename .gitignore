@@ -24,3 +24,5 @@ yarn-error.log*
 # uploaded images (keep the folder, ignore contents)
 /data/uploads/*
 !/data/uploads/.gitkeep
+.vercel
+.env*
