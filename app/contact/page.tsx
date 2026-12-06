@@ -1,6 +1,6 @@
-import { Clock, MapPin, MessageCircle, Phone } from "lucide-react";
+import { ArrowUpRight, Clock, MapPin, MessageCircle, Phone } from "lucide-react";
 import { getSiteSettings } from "@/lib/db/queries";
-import { whatsappHref, mapHref } from "@/lib/site";
+import { whatsappHrefFor, mapHrefFor, telHref } from "@/lib/site";
 import {
   Accordion,
   AccordionContent,
@@ -63,7 +63,7 @@ export default async function ContactPage() {
             </div>
           </div>
           <a
-            href={whatsappHref()}
+            href={whatsappHrefFor(settings.whatsapp)}
             target="_blank"
             rel="noreferrer"
             className="btn-primary shrink-0"
@@ -78,7 +78,7 @@ export default async function ContactPage() {
           <Phone className="h-5 w-5 text-brand" aria-hidden="true" />
           <h2 className="mt-3 text-base font-semibold">Call us</h2>
           <a
-            href={`tel:${settings.phone.replace(/\s/g, "")}`}
+            href={telHref(settings.phone)}
             className="mt-1 block text-sm text-ink-muted transition-colors hover:text-brand"
           >
             {settings.phone}
@@ -96,12 +96,13 @@ export default async function ContactPage() {
           <h2 className="mt-3 text-base font-semibold">Visit the office</h2>
           <p className="mt-1 text-sm text-ink-muted">{settings.address}</p>
           <a
-            href={mapHref(settings.address)}
+            href={mapHrefFor(settings.address, settings.mapUrl)}
             target="_blank"
             rel="noreferrer"
-            className="link-brand mt-3 text-sm"
+            className="link-outline mt-3 text-sm"
           >
             Open in Google Maps
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
         </div>
 

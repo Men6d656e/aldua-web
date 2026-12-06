@@ -52,12 +52,6 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
           >
             <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="flex-1">{label}</span>
-            {active ? (
-              <span
-                className="h-1.5 w-1.5 rotate-45 bg-brand"
-                aria-hidden="true"
-              />
-            ) : null}
           </Link>
         );
       })}

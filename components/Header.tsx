@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Menu, MessageCircle, Phone } from "lucide-react";
-import { nav, site, whatsappHref } from "@/lib/site";
+import { nav, site, whatsappHrefFor } from "@/lib/site";
+import type { PublicSettings } from "@/lib/site-settings";
 import { cn } from "@/lib/utils";
 import Logo from "@/components/Logo";
 import { Button } from "@/components/ui/button";
@@ -17,19 +18,21 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 
-export default function Header() {
+export default function Header({ settings }: { settings: PublicSettings }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
+  const whatsapp = whatsappHrefFor(settings.whatsapp);
+
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-background">
       <div className="container-page flex h-16 items-center justify-between gap-3">
         <Logo />
 
-        <nav className="hidden items-center gap-8 md:flex" aria-label="Main">
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
           {nav.map((item) => {
             const active = isActive(item.href);
             return (
@@ -50,7 +53,7 @@ export default function Header() {
           <Button
             render={
               <a
-                href={whatsappHref()}
+                href={whatsapp}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Chat on WhatsApp"
@@ -95,19 +98,13 @@ export default function Header() {
                   onClick={() => setOpen(false)}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex min-h-11 items-center justify-between rounded-[10px] px-3 text-base font-medium transition-colors",
+                    "flex min-h-11 items-center rounded-[10px] px-3 text-base font-medium transition-colors",
                     active
                       ? "bg-brand-soft text-brand"
                       : "text-ink hover:bg-muted",
                   )}
                 >
                   {item.label}
-                  {active ? (
-                    <span
-                      className="h-1.5 w-1.5 rotate-45 bg-brand"
-                      aria-hidden="true"
-                    />
-                  ) : null}
                 </Link>
               );
             })}
@@ -117,7 +114,7 @@ export default function Header() {
             <Button
               render={
                 <a
-                  href={whatsappHref()}
+                  href={whatsapp}
                   target="_blank"
                   rel="noreferrer"
                   onClick={() => setOpen(false)}
@@ -131,14 +128,14 @@ export default function Header() {
             <Button
               variant="outline"
               render={
-                <a href={`tel:${site.phone.replace(/\s/g, "")}`} />
+                <a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`} />
               }
               className="w-full"
             >
               <Phone className="h-4 w-4" aria-hidden="true" />
-              {site.phone}
+              {settings.phone}
             </Button>
-            <p className="text-center text-xs text-ink-muted">{site.hours}</p>
+            <p className="text-center text-xs text-ink-muted">{settings.hours}</p>
           </SheetFooter>
         </SheetContent>
       </Sheet>

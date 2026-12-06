@@ -217,16 +217,11 @@
   }
 
   .nav-link {
-    @apply relative inline-flex cursor-pointer items-center py-2 text-sm font-medium text-ink-muted transition-colors hover:text-ink;
+    @apply inline-flex min-h-10 cursor-pointer items-center rounded-[9px] px-3 text-sm font-medium text-ink-muted transition-colors hover:bg-muted hover:text-ink;
   }
 
   .nav-link-active {
-    @apply text-brand;
-  }
-
-  .nav-link-active::after {
-    content: "";
-    @apply absolute -bottom-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rotate-45 bg-brand;
+    @apply bg-brand-soft text-brand hover:bg-brand-soft hover:text-brand;
   }
 
   .footer-link {

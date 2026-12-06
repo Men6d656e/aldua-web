@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
-import { getActiveSocieties, getPublishedProperties } from "@/lib/db/queries";
-import { whatsappHref } from "@/lib/site";
+import { getActiveSocieties, getPublishedProperties, getSiteSettings } from "@/lib/db/queries";
+import { whatsappHrefFor } from "@/lib/site";
 import PropertyCard from "@/components/PropertyCard";
 import FilterBar from "@/components/FilterBar";
 
@@ -24,9 +24,10 @@ export default async function PropertiesPage({
   const view = sp.view === "list" ? "list" : "grid";
   const requestedPage = Math.max(1, Number(first(sp.page) ?? "1") || 1);
 
-  const [allProperties, societies] = await Promise.all([
+  const [allProperties, societies, settings] = await Promise.all([
     getPublishedProperties(),
     getActiveSocieties(),
+    getSiteSettings(),
   ]);
 
   const sizes = Array.from(
@@ -100,7 +101,12 @@ export default async function PropertiesPage({
           }
         >
           {pageItems.map((property) => (
-            <PropertyCard key={property.id} property={property} variant={view} />
+            <PropertyCard
+              key={property.id}
+              property={property}
+              variant={view}
+              whatsapp={settings.whatsapp}
+            />
           ))}
         </div>
       ) : (
@@ -117,7 +123,8 @@ export default async function PropertiesPage({
               Clear filters
             </Link>
             <a
-              href={whatsappHref(
+              href={whatsappHrefFor(
+                settings.whatsapp,
                 "Assalam o Alaikum, I could not find the plot I need on the website. Can you check what is available?",
               )}
               target="_blank"
@@ -172,7 +179,8 @@ export default async function PropertiesPage({
             </p>
           </div>
           <a
-            href={whatsappHref(
+            href={whatsappHrefFor(
+              settings.whatsapp,
               "Assalam o Alaikum, please tell me what plots are coming next.",
             )}
             target="_blank"

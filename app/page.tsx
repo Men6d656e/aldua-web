@@ -7,7 +7,7 @@ import {
   getPublishedProperties,
   getSiteSettings,
 } from "@/lib/db/queries";
-import { whatsappHref } from "@/lib/site";
+import { whatsappHrefFor } from "@/lib/site";
 import PropertyCard from "@/components/PropertyCard";
 import Reveal from "@/components/Reveal";
 
@@ -73,7 +73,7 @@ export default async function HomePage() {
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <a
-                href={whatsappHref()}
+                href={whatsappHrefFor(settings.whatsapp)}
                 target="_blank"
                 rel="noreferrer"
                 className="btn-ghost"
@@ -153,7 +153,10 @@ export default async function HomePage() {
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((property) => (
               <Reveal key={property.id}>
-                <PropertyCard property={property} />
+                <PropertyCard
+                  property={property}
+                  whatsapp={settings.whatsapp}
+                />
               </Reveal>
             ))}
           </div>
@@ -167,7 +170,10 @@ export default async function HomePage() {
               and we will send matching plots on WhatsApp.
             </p>
             <a
-              href={whatsappHref("Assalam o Alaikum, please tell me the plots available right now.")}
+              href={whatsappHrefFor(
+                settings.whatsapp,
+                "Assalam o Alaikum, please tell me the plots available right now.",
+              )}
               target="_blank"
               rel="noreferrer"
               className="btn-primary mt-1"
@@ -335,7 +341,7 @@ export default async function HomePage() {
               </p>
             </div>
             <a
-              href={whatsappHref()}
+              href={whatsappHrefFor(settings.whatsapp)}
               target="_blank"
               rel="noreferrer"
               className="btn-primary shrink-0"

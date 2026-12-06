@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
-import { nav, site, whatsappHref, mapHref } from "@/lib/site";
+import { nav, site, mapHrefFor, telHref, whatsappHrefFor } from "@/lib/site";
+import type { PublicSettings } from "@/lib/site-settings";
 import {
   FacebookIcon,
   InstagramIcon,
@@ -8,12 +9,15 @@ import {
 } from "@/components/SocialIcons";
 import Logo from "@/components/Logo";
 
-export default function Footer() {
+export default function Footer({ settings }: { settings: PublicSettings }) {
   const socials = [
-    { label: "Facebook", href: site.socials.facebook, Icon: FacebookIcon },
-    { label: "Instagram", href: site.socials.instagram, Icon: InstagramIcon },
-    { label: "YouTube", href: site.socials.youtube, Icon: YoutubeIcon },
+    { label: "Facebook", href: settings.facebook, Icon: FacebookIcon },
+    { label: "Instagram", href: settings.instagram, Icon: InstagramIcon },
+    { label: "YouTube", href: settings.youtube, Icon: YoutubeIcon },
   ].filter((item) => item.href);
+
+  const callHref = telHref(settings.phone);
+  const whatsapp = whatsappHrefFor(settings.whatsapp);
 
   return (
     <footer className="mt-20 border-t border-line bg-card">
@@ -24,13 +28,13 @@ export default function Footer() {
             {site.tagline} See the plot, the price, and the papers before you
             decide.
           </p>
-          <p className="mt-5 text-sm text-ink">{site.address}</p>
-          <p className="mt-1 text-sm text-ink-muted">{site.hours}</p>
+          <p className="mt-5 text-sm text-ink">{settings.address}</p>
+          <p className="mt-1 text-sm text-ink-muted">{settings.hours}</p>
           <p className="mt-3 text-xs text-ink-muted">{site.registration}</p>
 
           <div className="mt-5 flex flex-wrap items-center gap-2">
             <a
-              href={whatsappHref()}
+              href={whatsapp}
               target="_blank"
               rel="noreferrer"
               aria-label="WhatsApp"
@@ -38,18 +42,18 @@ export default function Footer() {
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
             </a>
-            <a
-              href={`tel:${site.phone.replace(/\s/g, "")}`}
-              aria-label="Call"
-              className="icon-button"
-            >
+            <a href={callHref} aria-label="Call" className="icon-button">
               <Phone className="h-4 w-4" aria-hidden="true" />
             </a>
-            <a href={`mailto:${site.email}`} aria-label="Email" className="icon-button">
+            <a
+              href={`mailto:${settings.email}`}
+              aria-label="Email"
+              className="icon-button"
+            >
               <Mail className="h-4 w-4" aria-hidden="true" />
             </a>
             <a
-              href={mapHref()}
+              href={mapHrefFor(settings.address, settings.mapUrl)}
               target="_blank"
               rel="noreferrer"
               aria-label="Open map"
@@ -105,30 +109,27 @@ export default function Footer() {
           <ul className="mt-4 grid gap-2.5 text-sm">
             <li>
               <a
-                href={whatsappHref()}
+                href={whatsapp}
                 target="_blank"
                 rel="noreferrer"
                 className="footer-link"
               >
-                WhatsApp · {site.phone}
+                WhatsApp · {settings.phone}
+              </a>
+            </li>
+            <li>
+              <a href={callHref} className="footer-link">
+                Call {settings.phone}
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${settings.email}`} className="footer-link">
+                {settings.email}
               </a>
             </li>
             <li>
               <a
-                href={`tel:${site.phone.replace(/\s/g, "")}`}
-                className="footer-link"
-              >
-                Call {site.phone}
-              </a>
-            </li>
-            <li>
-              <a href={`mailto:${site.email}`} className="footer-link">
-                {site.email}
-              </a>
-            </li>
-            <li>
-              <a
-                href={mapHref()}
+                href={mapHrefFor(settings.address, settings.mapUrl)}
                 target="_blank"
                 rel="noreferrer"
                 className="footer-link"

@@ -307,9 +307,8 @@ export async function saveSettings(
     }
 
     revalidatePath("/admin/settings");
-    revalidatePath("/");
-    revalidatePath("/contact");
-    revalidatePath("/about");
+    // Contact details render in the root layout's header/footer.
+    revalidatePath("/", "layout");
   });
 }
 

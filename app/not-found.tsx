@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
-import { whatsappHref } from "@/lib/site";
+import { whatsappHrefFor } from "@/lib/site";
+import { getPublicSettings } from "@/lib/site-settings";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const settings = await getPublicSettings();
+
   return (
     <div className="container-page flex min-h-[60vh] flex-col items-center justify-center py-20 text-center">
       <p className="eyebrow">404</p>
@@ -18,7 +21,10 @@ export default function NotFound() {
           View properties
         </Link>
         <a
-          href={whatsappHref("Assalam o Alaikum, the link I opened is not working. Can you help?")}
+          href={whatsappHrefFor(
+            settings.whatsapp,
+            "Assalam o Alaikum, the link I opened is not working. Can you help?",
+          )}
           target="_blank"
           rel="noreferrer"
           className="btn-ghost"

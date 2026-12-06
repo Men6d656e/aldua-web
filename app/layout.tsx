@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { site } from "@/lib/site";
+import { getPublicSettings } from "@/lib/site-settings";
 import SiteChrome from "@/components/SiteChrome";
 import { Toaster } from "@/components/ui/sonner";
 import { Fraunces, Inter } from "next/font/google";
@@ -35,11 +36,17 @@ export const metadata: Metadata = {
   icons: { icon: "/favicon.svg" },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const settings = await getPublicSettings();
+
   return (
     <html lang="en" className={`${inter.variable} ${fraunces.variable}`}>
       <body className="flex min-h-dvh flex-col bg-background font-sans text-ink antialiased">
-        <SiteChrome>{children}</SiteChrome>
+        <SiteChrome settings={settings}>{children}</SiteChrome>
         <Toaster position="bottom-right" richColors closeButton />
       </body>
     </html>
