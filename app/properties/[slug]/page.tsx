@@ -1,9 +1,29 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { getPropertyBySlug, getSimilarProperties } from "@/lib/db/queries";
 import { formatPkrLac } from "@/lib/format";
-import { whatsappHref } from "@/lib/site";
+import { whatsappHref, site } from "@/lib/site";
 import PropertyCard from "@/components/PropertyCard";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const prop = await getPropertyBySlug(slug);
+  if (!prop) return {};
+  const title = `${prop.marla} Marla ${prop.type} in ${prop.society?.name ?? "Faisalabad"}`;
+  const description = prop.description?.slice(0, 160) || `PKR ${prop.price} · ${prop.status} · ${prop.society?.name ?? ""}, Faisalabad`;
+  return {
+    title,
+    description,
+    openGraph: {
+      title: `${title} | ${site.name}`,
+      description,
+      url: `https://${site.domain}/properties/${prop.slug}`,
+      images: prop.images?.[0]?.url ? [{ url: prop.images[0].url }] : undefined,
+      type: "website",
+    },
+  };
+}
 
 export default async function PropertyDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -14,8 +34,30 @@ export default async function PropertyDetailPage({ params }: { params: Promise<{
 
   const images = prop.images ?? [];
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "RealEstateListing",
+    name: prop.title,
+    description: prop.description ?? undefined,
+    url: `https://${site.domain}/properties/${prop.slug}`,
+    image: images.map((i) => i.url),
+    offers: {
+      "@type": "Offer",
+      price: prop.price,
+      priceCurrency: "PKR",
+      availability: prop.status === "sold" ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
+    },
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: prop.society?.city ?? "Faisalabad",
+      addressCountry: "PK",
+    },
+  };
+
   return (
-    <div className="container-page py-10">
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <div className="container-page py-10">
       <nav className="mb-4 text-sm text-ink/60">
         <Link href="/">Home</Link> / <Link href="/properties">Properties</Link> / {prop.title}
       </nav>
@@ -97,6 +139,7 @@ export default async function PropertyDetailPage({ params }: { params: Promise<{
           </div>
         </section>
       ) : null}
-    </div>
+      </div>
+    </>
   );
 }
