@@ -3,8 +3,8 @@ import { ArrowRight, Check, MapPin, MessageCircle } from "lucide-react";
 import {
   getActiveMetrics,
   getActiveSocieties,
-  getFeaturedProperties,
   getPublishedPlotCountsBySociety,
+  getPublishedProperties,
   getSiteSettings,
 } from "@/lib/db/queries";
 import { whatsappHref } from "@/lib/site";
@@ -29,13 +29,14 @@ const steps = [
 ];
 
 export default async function HomePage() {
-  const [featured, societies, metrics, settings, plotCounts] = await Promise.all([
-    getFeaturedProperties(6),
+  const [published, societies, metrics, settings, plotCounts] = await Promise.all([
+    getPublishedProperties(),
     getActiveSocieties(),
     getActiveMetrics(),
     getSiteSettings(),
     getPublishedPlotCountsBySociety(),
   ]);
+  const featured = published.slice(0, 6);
 
   const city = societies[0]?.city ?? "Faisalabad";
   const metricItems = metrics.length
@@ -137,7 +138,7 @@ export default async function HomePage() {
         <Reveal>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="eyebrow">Featured</p>
+              <p className="eyebrow">Latest</p>
               <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
                 Available now ({featured.length})
               </h2>

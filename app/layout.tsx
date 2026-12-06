@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { site } from "@/lib/site";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+import SiteChrome from "@/components/SiteChrome";
+import { Toaster } from "@/components/ui/sonner";
 import { Fraunces, Inter } from "next/font/google";
 
 const inter = Inter({
@@ -38,10 +38,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${fraunces.variable}`}>
-      <body className="flex min-h-screen flex-col bg-background font-sans text-ink antialiased">
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
+      <body className="flex min-h-dvh flex-col bg-background font-sans text-ink antialiased">
+        <SiteChrome>{children}</SiteChrome>
+        <Toaster position="bottom-right" richColors closeButton />
       </body>
     </html>
   );

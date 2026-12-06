@@ -1,17 +1,38 @@
+import { eq } from "drizzle-orm";
+import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { societies } from "@/lib/db/schema";
-import { eq } from "drizzle-orm";
 import SocietyForm from "@/components/admin/SocietyForm";
-import { notFound } from "next/navigation";
+import PageHeader from "@/components/admin/PageHeader";
 
-export default async function EditSocietyPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function EditSocietyPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const { id } = await params;
-  const rows = await db.select().from(societies).where(eq(societies.id, id)).limit(1);
-  if (!rows[0]) notFound();
+  const rows = await db
+    .select()
+    .from(societies)
+    .where(eq(societies.id, id))
+    .limit(1);
+  const society = rows[0];
+  if (!society) notFound();
+
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Edit society</h1>
-      <SocietyForm initial={rows[0]} />
+    <div>
+      <PageHeader title="Edit society" description={society.name} />
+      <SocietyForm
+        initial={{
+          id: society.id,
+          name: society.name,
+          slug: society.slug,
+          city: society.city,
+          description: society.description,
+          coverImage: society.coverImage,
+          isActive: society.isActive,
+        }}
+      />
     </div>
   );
 }

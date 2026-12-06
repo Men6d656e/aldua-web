@@ -17,10 +17,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const prop = await getPropertyBySlug(slug);
   if (!prop) return {};
-  const title = `${prop.marla} Marla ${prop.type} in ${prop.society?.name ?? "Faisalabad"}`;
+  const title = `${prop.marla} Marla plot in ${prop.society?.name ?? "Faisalabad"}`;
   const description =
     prop.description?.slice(0, 160) ||
-    `${formatPkrLac(prop.price)} · ${prop.status} · ${prop.society?.name ?? "Faisalabad"}`;
+    `${formatPkrLac(prop.price)} · ${prop.society?.name ?? "Faisalabad"}`;
   return {
     title,
     description,
@@ -82,12 +82,9 @@ export default async function PropertyDetailPage({
 
   const facts = [
     { label: "Size", value: `${prop.marla} marla` },
-    { label: "Type", value: prop.type },
-    { label: "Possession", value: prop.possession ?? "Ask us" },
-    {
-      label: "Special",
-      value: prop.corner ? "Corner" : prop.parkFacing ? "Park-facing" : "—",
-    },
+    { label: "Society", value: prop.society?.name ?? "Ask us" },
+    { label: "City", value: prop.society?.city ?? "Faisalabad" },
+    { label: "Status", value: status.label },
   ];
 
   const mapQuery = `${prop.society?.name ?? ""} ${prop.society?.city ?? "Faisalabad"}`;

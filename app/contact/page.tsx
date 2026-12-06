@@ -1,13 +1,20 @@
 import { Clock, MapPin, MessageCircle, Phone } from "lucide-react";
 import { getSiteSettings } from "@/lib/db/queries";
 import { whatsappHref, mapHref } from "@/lib/site";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 
 export const dynamic = "force-dynamic";
 
 const faqs = [
   {
     question: "Do you charge a fee?",
-    answer: "No fee to enquire. A standard commission applies only on a successful deal.",
+    answer:
+      "No fee to enquire. A standard commission applies only on a successful deal.",
   },
   {
     question: "Can I visit before paying?",
@@ -16,6 +23,11 @@ const faqs = [
   {
     question: "Do you help with the transfer?",
     answer: "Yes. We guide the token, dues, utilities, and registry work.",
+  },
+  {
+    question: "Are the papers checked?",
+    answer:
+      "Every plot is visited and its ownership papers are checked before it is listed.",
   },
 ];
 
@@ -30,12 +42,12 @@ export default async function ContactPage() {
           The fastest way to reach us is WhatsApp.
         </h1>
         <p className="mt-4 text-[16px] leading-[1.7] text-ink-muted">
-          Send the plot size, the area, or the listing you are looking at. We reply
-          during working hours.
+          Send the plot size, the area, or the listing you are looking at. We
+          reply during working hours.
         </p>
       </div>
 
-      <section className="mt-8 card border-brand/20 bg-brand-soft p-6 md:p-8">
+      <section className="card mt-8 border-brand/20 bg-brand-soft p-6 md:p-8">
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
           <div className="flex items-start gap-3">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand text-white">
@@ -67,11 +79,16 @@ export default async function ContactPage() {
           <h2 className="mt-3 text-base font-semibold">Call us</h2>
           <a
             href={`tel:${settings.phone.replace(/\s/g, "")}`}
-            className="mt-1 block text-sm text-ink-muted hover:text-brand"
+            className="mt-1 block text-sm text-ink-muted transition-colors hover:text-brand"
           >
             {settings.phone}
           </a>
-          <p className="mt-1 text-sm text-ink-muted">{settings.email}</p>
+          <a
+            href={`mailto:${settings.email}`}
+            className="mt-1 block text-sm text-ink-muted transition-colors hover:text-brand"
+          >
+            {settings.email}
+          </a>
         </div>
 
         <div className="card p-6">
@@ -82,9 +99,9 @@ export default async function ContactPage() {
             href={mapHref(settings.address)}
             target="_blank"
             rel="noreferrer"
-            className="link-brand mt-2 inline-block text-sm"
+            className="link-brand mt-3 text-sm"
           >
-            Open in Google Maps →
+            Open in Google Maps
           </a>
         </div>
 
@@ -95,18 +112,29 @@ export default async function ContactPage() {
         </div>
       </section>
 
-      <section className="mt-10 max-w-3xl">
-        <h2 className="font-display text-2xl font-semibold">Questions people ask</h2>
-        <div className="mt-4 grid gap-3">
-          {faqs.map((faq) => (
-            <div key={faq.question} className="card p-5">
-              <p className="font-semibold">{faq.question}</p>
-              <p className="mt-1 text-sm leading-relaxed text-ink-muted">
-                {faq.answer}
-              </p>
-            </div>
-          ))}
+      <section className="mx-auto mt-14 max-w-2xl">
+        <div className="text-center">
+          <p className="eyebrow">FAQ</p>
+          <h2 className="mt-2 font-display text-2xl font-semibold sm:text-3xl">
+            Questions people ask
+          </h2>
+          <p className="mt-2 text-sm text-ink-muted">
+            The short answers. Ask on WhatsApp if yours is not here.
+          </p>
         </div>
+
+        <Accordion className="card mt-5 px-5" defaultValue={["faq-0"]}>
+          {faqs.map((faq, index) => (
+            <AccordionItem key={faq.question} value={`faq-${index}`}>
+              <AccordionTrigger className="py-4 text-[15px] font-semibold hover:no-underline">
+                {faq.question}
+              </AccordionTrigger>
+              <AccordionContent className="pb-4 text-sm leading-relaxed text-ink-muted">
+                {faq.answer}
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
       </section>
     </div>
   );

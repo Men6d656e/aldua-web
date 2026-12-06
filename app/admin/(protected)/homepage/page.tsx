@@ -1,15 +1,30 @@
+import { asc } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { metrics } from "@/lib/db/schema";
-import { asc } from "drizzle-orm";
 import MetricsManager from "@/components/admin/MetricsManager";
+import PageHeader from "@/components/admin/PageHeader";
+
+export const dynamic = "force-dynamic";
 
 export default async function HomepageAdminPage() {
-  const ms = await db.select().from(metrics).orderBy(asc(metrics.sortOrder));
+  const rows = await db.select().from(metrics).orderBy(asc(metrics.sortOrder));
+
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Homepage</h1>
-      <MetricsManager initial={ms as any} />
-      <p className="text-sm text-muted-foreground">Featured properties are managed on each property (isFeatured). Max 6 enforced.</p>
+      <PageHeader
+        title="Homepage"
+        description="The four-number band under the hero. Keep each value short so it reads at a glance."
+      />
+      <MetricsManager
+        initial={rows.map((metric) => ({
+          id: metric.id,
+          label: metric.label,
+          value: metric.value,
+          suffix: metric.suffix,
+          sortOrder: metric.sortOrder,
+          isActive: metric.isActive,
+        }))}
+      />
     </div>
   );
 }
