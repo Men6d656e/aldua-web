@@ -30,16 +30,25 @@ host it connected to.
 ## Run
 
 ```bash
-# PostgreSQL (already created for this project)
-docker start aldua-web-postgres
-
-cp .env.example .env.local   # first time only; keep DB_PROVIDER=docker
 npm install
+cp .env.example .env.local   # first time only; keep DB_PROVIDER=docker
+
+npm run db:up                # start PostgreSQL (docker compose up -d postgres)
 npm run db:push              # create/update tables in the selected DB
 npm run db:seed              # first time only: society, metrics, settings, admin
+
 npm run dev                  # http://localhost:3000
 npm run build                # production build
+npm start                    # serve the production build
 ```
+
+`npm run dev`, `npm run build` and `npm start` run `scripts/ensure-db.mjs`
+first. If the container is stopped it is started automatically; if it is missing
+it is created from `compose.yaml`; if it still cannot be reached the command
+stops with the exact fix instead of a wall of `ECONNREFUSED` errors.
+
+`npm run db:down` stops and removes the container — the data stays in the
+`aldua_web_pgdata` volume.
 
 To point local dev at Neon instead, set `DB_PROVIDER=neon` in `.env.local` and
 run `npm run db:push` with `NEON_DATABASE_URL_UNPOOLED` filled in.
