@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { Check, MapPin, MessageCircle, Phone } from "lucide-react";
+import { ArrowUpRight, Check, MapPin, MessageCircle, Phone } from "lucide-react";
+import { cn } from "cn";
 import { getPropertyBySlug, getSimilarProperties, getSiteSettings } from "@/lib/db/queries";
 import { formatPkr, formatPkrLac } from "@/lib/format";
 import { whatsappHrefFor, telHref, site } from "@/lib/site";
 import PropertyCard from "@/components/PropertyCard";
+import PropertyGallery from "@/components/PropertyGallery";
+import { buttonVariants } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
 
@@ -113,37 +116,13 @@ export default async function PropertyDetailPage({
 
         <div className="grid gap-8 md:grid-cols-[1.35fr_1fr]">
           <div>
-            <div className="overflow-hidden rounded-[14px] border border-line bg-brand-soft">
-              {images[0] ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={images[0].url}
-                  alt={images[0].alt || prop.title}
-                  className="aspect-[4/3] w-full object-cover"
-                />
-              ) : (
-                <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2">
-                  <span className="font-display text-6xl font-semibold text-brand/30">A</span>
-                  <span className="text-sm font-medium text-brand/70">
-                    {prop.society?.name ?? "ALDUA Properties"}
-                  </span>
-                </div>
-              )}
-            </div>
-
-            {images.length > 1 ? (
-              <div className="mt-3 flex gap-2 overflow-x-auto no-scrollbar">
-                {images.slice(1).map((image, index) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    key={`${image.url}-${index}`}
-                    src={image.url}
-                    alt={image.alt || `${prop.title} photo ${index + 2}`}
-                    className="h-16 w-20 shrink-0 rounded-[8px] border border-line object-cover"
-                  />
-                ))}
-              </div>
-            ) : null}
+            <PropertyGallery
+              images={images.map((image) => ({
+                url: image.url,
+                alt: image.alt || prop.title,
+              }))}
+              title={prop.title}
+            />
 
             <div className="mt-6 flex flex-wrap items-center gap-2">
               <span className={status.className}>{status.label}</span>
@@ -200,9 +179,10 @@ export default async function PropertyDetailPage({
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`}
                 target="_blank"
                 rel="noreferrer"
-                className="link-brand mt-2 inline-block text-sm"
+                className={cn(buttonVariants({ variant: "outline", size: "sm" }), "mt-3")}
               >
-                Open {prop.society?.name ?? "the location"} in Google Maps →
+                Open {prop.society?.name ?? "the location"} in Google Maps
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>
           </div>

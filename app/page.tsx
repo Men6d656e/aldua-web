@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, Check, MapPin, MessageCircle } from "lucide-react";
+import { cn } from "cn";
+import { ArrowRight, ArrowUpRight, Check, MapPin, MessageCircle } from "lucide-react";
 import {
   getActiveMetrics,
   getActiveSocieties,
@@ -10,6 +11,7 @@ import {
 import { whatsappHrefFor } from "@/lib/site";
 import PropertyCard from "@/components/PropertyCard";
 import Reveal from "@/components/Reveal";
+import { buttonVariants } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
 
@@ -136,16 +138,20 @@ export default async function HomePage() {
       {/* Featured plots — A6 §3, 6 cards (D3) */}
       <section className="container-page section">
         <Reveal>
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="eyebrow">Latest</p>
-              <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+          <div>
+            <p className="eyebrow">Latest</p>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
+              <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
                 Available now ({featured.length})
               </h2>
+              <Link
+                href="/properties"
+                className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+              >
+                View all plots
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
             </div>
-            <Link href="/properties" className="link-brand text-sm">
-              View all plots →
-            </Link>
           </div>
         </Reveal>
 
