@@ -1,0 +1,34 @@
+# The local PostgreSQL the app talks to when DB_PROVIDER=docker.
+#
+#   npm run db:up      # start it (docker compose up -d postgres)
+#   npm run db:down    # stop it (data stays in the named volume)
+#
+# The volume name matches the container that was originally created by hand, so
+# existing data is reused. `npm run dev` / `npm start` also start this container
+# automatically when it is stopped (scripts/ensure-db.mjs).
+
+name: aldua-web
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: aldua-web-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: aldua
+      POSTGRES_PASSWORD: aldua_dev
+      POSTGRES_DB: aldua
+    ports:
+      # Loopback only: the web app runs on this machine, nothing else needs it.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aldua -d aldua"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
+    name: aldua_web_pgdata
